@@ -60,8 +60,8 @@ export default async function AdminHome({
     .filter(
       (u) =>
         !needle ||
-        u.productCode.toLowerCase().includes(needle) ||
-        u.title.toLowerCase().includes(needle) ||
+        (u.productCode ?? '').toLowerCase().includes(needle) ||
+        (u.title ?? '').toLowerCase().includes(needle) ||
         (u.brand ?? '').toLowerCase().includes(needle)
     );
 
@@ -107,9 +107,9 @@ export default async function AdminHome({
                     {thumb ? <img src={thumb} alt="" /> : <span>No photo</span>}
                   </span>
                   <span className="admin-row-text">
-                    <strong>{u.title}</strong>
+                    <strong>{u.title || 'Untitled unit'}</strong>
                     <span className="mono">
-                      {u.productCode} · {categoryLabel(u.category)}
+                      {u.productCode || 'No code'} · {categoryLabel(u.category)}
                       {u.grade ? ` · Grade ${u.grade}` : ''}
                     </span>
                     <span>

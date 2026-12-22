@@ -120,7 +120,18 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
       status
     };
     start(async () => {
-      const res = await saveUnit(input);
+      let res;
+      try {
+        res = await saveUnit(input);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        setError(
+          /Server Action/i.test(msg)
+            ? 'The site was updated while this page was open. Reload the page and save again; your photos are already uploaded.'
+            : `Could not save. ${msg.slice(0, 160)}`
+        );
+        return;
+      }
       if (!res.ok) {
         setError(res.error);
         return;
@@ -130,7 +141,7 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
     });
   }
 
-  const taken = unit && ['reserved', 'sold', 'withdrawn'].includes(unit.status);
+  const taken = unit && ['reserved', 'sold', 'withdrawn'].includes(unit.status ?? '');
 
   return (
     <form className="admin-form" onSubmit={(e) => e.preventDefault()}>
@@ -274,9 +285,10 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
           />
           <p className="field-help">Say what the marks are and where. This stops arguments at the door.</p>
         </div>
-        {grade === 'B' ? (
-          <div className="field">
-            <span className="field-label">Close-up of the defect (required for Grade B)</span>
+        <div className="field">
+            <span className="field-label">
+              Close-up of any marks {grade === 'B' ? '(required for Grade B)' : '(optional for Grade A)'}
+            </span>
             <div className="photo-grid">
               {defect ? (
                 <div className={`photo-tile${defect.error ? ' has-error' : ''}`}>
@@ -291,7 +303,7 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
                 </div>
               ) : (
                 <button type="button" className="photo-add" onClick={() => defectInput.current?.click()}>
-                  + Defect photo
+                  + Close-up photo
                 </button>
               )}
             </div>
@@ -303,7 +315,6 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
               onChange={(e) => addDefect(e.target.files)}
             />
           </div>
-        ) : null}
       </section>
 
       <section className="admin-section">

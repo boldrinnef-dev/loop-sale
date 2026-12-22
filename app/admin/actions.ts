@@ -154,7 +154,7 @@ async function saveUnitInner(input: UnitInput): Promise<SaveResult> {
 
   // Editing a reserved or sold unit keeps its status; the form only chooses
   // between draft and available for units that are not yet taken.
-  const keepStatus = existing && ['reserved', 'sold', 'withdrawn'].includes(existing.status);
+  const keepStatus = existing && ['reserved', 'sold', 'withdrawn'].includes(existing.status ?? '');
   const status = keepStatus ? existing!.status : input.status;
 
   if (status === 'available' && !publishable(input)) {

@@ -109,13 +109,11 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
             <section className="panel">
               <div className="panel-head">Condition of this exact unit</div>
               <div className="panel-body">
-                <div className="defect-thumb">
-                  {defect ? (
+                {defect ? (
+                  <div className="defect-thumb">
                     <img src={defect} alt="Close up of the marks on this unit" />
-                  ) : (
-                    <span className="mono photo-note">DEFECT<br />PHOTO</span>
-                  )}
-                </div>
+                  </div>
+                ) : null}
                 <p>{unit.conditionNote}</p>
               </div>
             </section>

@@ -41,7 +41,7 @@ export type AdminUnit = {
   strikePrice: number | null;
   advanceAmount: number | null;
   warrantyEligible: boolean | null;
-  status: UnitStatus;
+  status: UnitStatus | null;
   images: { key: string; ref: string }[] | null;
   defectImage: string | null;
   listedAt: string | null;

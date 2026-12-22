@@ -29,7 +29,8 @@ const ACTION: Partial<Record<UnitStatus, string>> = {
   draft: 'Back to draft'
 };
 
-export default function StatusButtons({ id, status }: { id: string; status: UnitStatus }) {
+export default function StatusButtons({ id, status: raw }: { id: string; status: UnitStatus | null }) {
+  const status: UnitStatus = raw && raw in NEXT ? raw : 'draft';
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
