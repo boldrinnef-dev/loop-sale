@@ -1679,3 +1679,43 @@ a:hover {
   font-size: 13.5px;
   color: var(--ink-soft);
 }
+
+/* Advance payment box */
+.paid-note {
+  font-size: 12.5px;
+  color: #9a5a12;
+  font-weight: 600;
+}
+.pay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 25, 28, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+@media (min-width: 600px) {
+  .pay-backdrop {
+    align-items: center;
+  }
+}
+.pay-box {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pay-box h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.pay-actions {
+  display: flex;
+  gap: 10px;
+}

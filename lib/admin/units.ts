@@ -2,6 +2,10 @@ import 'server-only';
 import { adminQuery } from './sanity-write';
 import type { UnitStatus } from '@/lib/units';
 
+/** How an advance can be paid. */
+export const PAYMENT_MODES = ['UPI', 'Cash', 'Bank transfer'] as const;
+export type PaymentMode = (typeof PAYMENT_MODES)[number];
+
 /**
  * Resale product codes: NLSL + type + running number, e.g. NLSLFD012 for a
  * fridge, NLSLWM035 for a washing machine. Rental units use NLKOC, never this.
@@ -40,6 +44,9 @@ export type AdminUnit = {
   salePrice: number | null;
   strikePrice: number | null;
   advanceAmount: number | null;
+  advancePaid: number | null;
+  advanceMode: string | null;
+  advancePaidAt: string | null;
   warrantyEligible: boolean | null;
   status: UnitStatus | null;
   images: { key: string; ref: string }[] | null;
@@ -51,7 +58,7 @@ export type AdminUnit = {
 };
 
 const FIELDS = `_id, _rev, productCode, "slug": slug.current, title, category, brand, model,
-  capacity, approxAgeYears, grade, conditionNote, salePrice, strikePrice, advanceAmount,
+  capacity, approxAgeYears, grade, conditionNote, salePrice, strikePrice, advanceAmount, advancePaid, advanceMode, advancePaidAt,
   warrantyEligible, status, listedAt, soldAt, updatedBy, _updatedAt,
   "images": images[]{ "key": _key, "ref": asset._ref },
   "defectImage": defectImage.asset._ref`;

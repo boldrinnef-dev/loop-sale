@@ -51,7 +51,12 @@ export default async function EditUnitPage({ params }: { params: Promise<{ id: s
         ) : null}
       </div>
       <div className="admin-card">
-        <StatusButtons id={unit._id} status={unit.status} />
+        <StatusButtons
+          id={unit._id}
+          status={unit.status}
+          advanceDefault={unit.advanceAmount ?? 1000}
+          paid={unit.advancePaid ? { amount: unit.advancePaid, mode: unit.advanceMode ?? '' } : null}
+        />
       </div>
       <UnitForm role={session.role} unit={unit} previews={previews} />
     </main>

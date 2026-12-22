@@ -119,7 +119,12 @@ export default async function AdminHome({
                     </span>
                   </span>
                 </Link>
-                <StatusButtons id={u._id} status={u.status} />
+                <StatusButtons
+                  id={u._id}
+                  status={u.status}
+                  advanceDefault={u.advanceAmount ?? 1000}
+                  paid={u.advancePaid ? { amount: u.advancePaid, mode: u.advanceMode ?? '' } : null}
+                />
               </li>
             );
           })}

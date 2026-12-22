@@ -9,7 +9,7 @@ import {
   startSession
 } from '@/lib/admin/session';
 import { explainSanityError, mutate } from '@/lib/admin/sanity-write';
-import { codeTaken, getAdminUnit, parseCode, suggestCode } from '@/lib/admin/units';
+import { PAYMENT_MODES, codeTaken, getAdminUnit, parseCode, suggestCode } from '@/lib/admin/units';
 import type { UnitStatus } from '@/lib/units';
 
 export type LoginState = { error: string | null; name?: string };
@@ -46,17 +46,33 @@ function refreshShop(slug: string | null) {
 }
 
 /** One tap status change from the unit list. Returns an error sentence, or null. */
-export async function setStatus(id: string, status: UnitStatus): Promise<string | null> {
+export type Payment = { amount: number; mode: string };
+
+export async function setStatus(
+  id: string,
+  status: UnitStatus,
+  payment?: Payment
+): Promise<string | null> {
   const session = await requireSession();
   if (!STATUSES.includes(status)) return 'Unknown status';
+  if (status === 'reserved') {
+    if (!payment || !Number.isFinite(payment.amount) || payment.amount <= 0)
+      return 'Enter the amount received.';
+    if (!(PAYMENT_MODES as readonly string[]).includes(payment.mode)) return 'Pick how it was paid.';
+  }
   try {
-    return await setStatusInner(id, status, session.name);
+    return await setStatusInner(id, status, session.name, payment);
   } catch (e) {
     return explainSanityError(e);
   }
 }
 
-async function setStatusInner(id: string, status: UnitStatus, who: string): Promise<string | null> {
+async function setStatusInner(
+  id: string,
+  status: UnitStatus,
+  who: string,
+  payment?: Payment
+): Promise<string | null> {
   const unit = await getAdminUnit(id);
   if (!unit) return 'This unit no longer exists.';
 
@@ -70,6 +86,15 @@ async function setStatusInner(id: string, status: UnitStatus, who: string): Prom
   if (status === 'available' && !unit.listedAt) set.listedAt = now;
   if (status === 'sold') set.soldAt = now;
   if (status === 'available' || status === 'draft') unset.push('soldAt');
+  if (status === 'reserved' && payment) {
+    set.advancePaid = Math.round(payment.amount);
+    set.advanceMode = payment.mode;
+    set.advancePaidAt = now;
+  }
+  // A deal that fell through: the recorded advance no longer applies.
+  if (status === 'available' || status === 'draft' || status === 'withdrawn') {
+    unset.push('advancePaid', 'advanceMode', 'advancePaidAt');
+  }
 
   await mutate([{ patch: { id, ifRevisionID: unit._rev, set, ...(unset.length ? { unset } : {}) } }]);
   refreshShop(unit.slug);

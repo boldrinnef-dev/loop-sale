@@ -316,6 +316,26 @@ export const resaleUnit = defineType({
       readOnly: true,
     }),
     defineField({
+      name: 'advancePaid',
+      title: 'Advance received (Rs)',
+      type: 'number',
+      group: 'status',
+      description: 'Recorded from /admin when the unit is marked Advance paid.',
+    }),
+    defineField({
+      name: 'advanceMode',
+      title: 'Advance paid by',
+      type: 'string',
+      group: 'status',
+      options: { list: ['UPI', 'Cash', 'Bank transfer'] },
+    }),
+    defineField({
+      name: 'advancePaidAt',
+      title: 'Advance received on',
+      type: 'datetime',
+      group: 'status',
+    }),
+    defineField({
       name: 'updatedBy',
       title: 'Last changed by',
       type: 'string',
