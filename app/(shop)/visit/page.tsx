@@ -52,15 +52,13 @@ export default async function VisitPage({
       </p>
 
       <section className="godown-card">
-        {embed ? (
-          <iframe
-            className="godown-map"
-            src={embed}
-            title={`Map of ${GODOWN.name}`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        ) : null}
+        <iframe
+          className="godown-map"
+          src={embed}
+          title={`Map of ${GODOWN.name}`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
         <div className="godown-info">
           <strong>{GODOWN.name}</strong>
           <span>{GODOWN.area}</span>

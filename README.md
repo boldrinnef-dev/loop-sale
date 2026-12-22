@@ -86,8 +86,8 @@ Rules the dashboard enforces:
 ## Godown visits (/visit)
 
 Mon to Sat, 10 AM to 5 PM, one-hour slots, handed to WhatsApp. Godown details
-and hours live in `lib/godown.ts`. Set `lat` and `lng` there to show an
-embedded map; until then the page shows a directions button only.
+and hours live in `lib/godown.ts`. The embedded map finds the Google listing
+by name and address; set `lat` and `lng` there to pin it exactly.
 
 ## Phase 2, not built yet
 

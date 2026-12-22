@@ -3,13 +3,12 @@
 
 export const GODOWN = {
   name: 'Nestloop godown, Eroor',
-  area: 'Eroor, Vyttila, Kochi',
+  area: '315D, Eroor North, Eroor, Kochi 682306',
+  /** The Google Maps listing name, used to place the embedded map. */
+  mapsQuery: 'Nestloop Godown - Home Essentials (Refurbished), 315D Eroor North, Eroor, Kochi 682306',
   /** Opens Google Maps with directions. The exact pin Boldrin shared. */
   mapsLink: 'https://maps.app.goo.gl/gjPTaXk4DCRUg5X86',
-  /**
-   * Coordinates for the embedded map. Leave null and the page shows a
-   * directions card instead of a map, so a wrong pin is never drawn.
-   */
+  /** Optional exact coordinates for the embedded map. */
   lat: null as number | null,
   lng: null as number | null
 };
@@ -34,9 +33,13 @@ function hour(h: number): string {
   return `${twelve} ${suffix}`;
 }
 
-export function mapEmbedUrl(): string | null {
-  if (GODOWN.lat === null || GODOWN.lng === null) return null;
-  return `https://maps.google.com/maps?q=${GODOWN.lat},${GODOWN.lng}&z=16&output=embed`;
+/** Coordinates when set, otherwise the Google listing by name and address. */
+export function mapEmbedUrl(): string {
+  const q =
+    GODOWN.lat !== null && GODOWN.lng !== null
+      ? `${GODOWN.lat},${GODOWN.lng}`
+      : encodeURIComponent(GODOWN.mapsQuery);
+  return `https://maps.google.com/maps?q=${q}&z=16&output=embed`;
 }
 
 export function hoursLine(): string {
