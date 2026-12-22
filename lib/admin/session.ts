@@ -29,7 +29,25 @@ function secret(): string | null {
 
 /** True only when the secret and at least the admin passcode are set. */
 export function adminConfigured(): boolean {
-  return Boolean(secret() && process.env.ADMIN_PASSCODE);
+  return setupProblems().length === 0;
+}
+
+/** Plain-language list of what is missing, shown on the login page. Never shows values. */
+export function setupProblems(): string[] {
+  const problems: string[] = [];
+  const s = process.env.ADMIN_SESSION_SECRET ?? '';
+  if (!s) problems.push('ADMIN_SESSION_SECRET is not set for this environment.');
+  else if (s.length < 16)
+    problems.push(`ADMIN_SESSION_SECRET is only ${s.length} characters. It needs at least 16.`);
+  const a = process.env.ADMIN_PASSCODE ?? '';
+  if (!a) problems.push('ADMIN_PASSCODE is not set for this environment.');
+  else if (a.length < 6)
+    problems.push(`ADMIN_PASSCODE is only ${a.length} characters. It needs at least 6.`);
+  for (const key of ['SALES_PASSCODE', 'OPS_PASSCODE'] as const) {
+    const v = process.env[key] ?? '';
+    if (v && v.length < 6) problems.push(`${key} is only ${v.length} characters, so it will not work. It needs at least 6.`);
+  }
+  return problems;
 }
 
 function sign(value: string): string {
