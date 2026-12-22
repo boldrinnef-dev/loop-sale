@@ -57,6 +57,37 @@ There is no Sanity SDK dependency. The query API is a GET request and the image
 CDN is a URL pattern, so the dependency list is Next and React only. Swap in
 `next-sanity` if live preview is ever wanted.
 
+## Admin dashboard (/admin)
+
+Phone-first page for sales and ops to add units and move them through
+draft, on sale, reserved, sold. Writes straight to Sanity with a server-side
+token; the public site picks changes up within a minute.
+
+Set in Vercel (see `.env.example`):
+
+| Variable | What |
+|---|---|
+| `SANITY_API_WRITE_TOKEN` | Editor token, sanity.io/manage > Refurb Sales > API > Tokens |
+| `ADMIN_SESSION_SECRET` | any random string, 32+ characters |
+| `ADMIN_PASSCODE` | admin: everything, including price changes on listed units |
+| `SALES_PASSCODE`, `OPS_PASSCODE` | add and edit units, change status |
+
+Rules the dashboard enforces:
+
+- Product codes are `NLSL` + type + number (`NLSLFD012`). The next free number
+  is suggested per category. Rental `NLKOC` codes are refused.
+- Nothing goes on sale without 3 photos, a price and a condition note. Grade B
+  also needs a defect close-up.
+- Only an admin can change the price of a unit that is already listed.
+- Photos are shrunk to 1600 px on the phone before upload.
+- Every save records the staff member's name in `updatedBy`.
+
+## Godown visits (/visit)
+
+Mon to Sat, 10 AM to 5 PM, one-hour slots, handed to WhatsApp. Godown details
+and hours live in `lib/godown.ts`. Set `lat` and `lng` there to show an
+embedded map; until then the page shows a directions button only.
+
 ## Phase 2, not built yet
 
 Today the book button opens WhatsApp with the unit code prefilled. The paid

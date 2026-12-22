@@ -31,7 +31,7 @@ export const resaleUnit = defineType({
       type: 'string',
       group: 'identity',
       description:
-        'Resale codes run NL-SL-<type>-<number>. Example: NL-SL-WM-0035 for a washing machine, NL-SL-FD-0051 for a fridge. Use the next number in the sequence.',
+        'Resale codes run NLSL + type + number. Example: NLSLWM035 for a washing machine, NLSLFD012 for a fridge. Rental units use NLKOC, never this. The admin page fills in the next free number.',
       validation: (Rule) => Rule.required().min(6),
     }),
     defineField({
@@ -313,6 +313,14 @@ export const resaleUnit = defineType({
       type: 'string',
       group: 'status',
       description: 'Written by the payment webhook. Booking ID, format NLD-YYMMDD-NN.',
+      readOnly: true,
+    }),
+    defineField({
+      name: 'updatedBy',
+      title: 'Last changed by',
+      type: 'string',
+      group: 'status',
+      description: 'Name of the staff member who last saved this unit from /admin.',
       readOnly: true,
     }),
     defineField({
