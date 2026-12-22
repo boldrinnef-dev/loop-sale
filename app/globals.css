@@ -1630,3 +1630,46 @@ a:hover {
   line-height: 1.6;
   color: var(--ink-soft);
 }
+
+/* Visit form: looking-for chips, hour then quarter */
+.pick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pick-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pick-chip[aria-pressed='true'] {
+  border: 2px solid var(--navy);
+  background: #f0f4f7;
+  color: var(--navy);
+}
+.hour-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.quarter-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+.hour-row .time-slot,
+.quarter-row .time-slot {
+  min-height: 42px;
+  font-size: 13px;
+}
