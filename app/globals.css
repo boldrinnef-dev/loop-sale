@@ -1142,3 +1142,82 @@ a:hover {
 .gallery-arrow.next {
   right: 10px;
 }
+
+/* Godown visit */
+.visit-intro {
+  margin: -6px 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.godown-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.godown-map {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.godown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.godown-info strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.godown-info .btn {
+  margin-top: 10px;
+  flex: none;
+  align-self: flex-start;
+  padding: 0 18px;
+}
+.slots-wrap {
+  flex-wrap: wrap;
+}
+.slots-wrap .slot {
+  flex: 1 0 calc(33.333% - 8px);
+}
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.time-slot {
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.time-slot[aria-pressed='true'] {
+  border: 2px solid var(--navy);
+  background: #f0f4f7;
+  color: var(--navy);
+}
+.btn-ghost {
+  background: var(--card);
+  color: var(--navy);
+  border: 1px solid var(--navy);
+}
+.btn-ghost:hover {
+  background: #f0f4f7;
+  color: var(--navy-dark);
+}
+.hero-visit {
+  font-size: 14px;
+}

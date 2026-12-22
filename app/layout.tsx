@@ -9,7 +9,7 @@ const FONTS_HREF =
 export const metadata: Metadata = {
   title: 'Nestloop Shop, refurbished appliances and furniture in Kochi',
   description:
-    'Refurbished refrigerators, washing machines and furniture, checked and photographed unit by unit. Delivered across Kochi within 20 km.'
+    'Refurbished refrigerators, washing machines and furniture, checked and photographed unit by unit. Delivered free within 15 km of our Eroor godown, up to 40 km.'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

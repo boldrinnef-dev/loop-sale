@@ -52,7 +52,7 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
 
   const available = unit.status === 'available';
   const off = discountPercent(unit);
-  const advance = unit.advanceAmount ?? 500;
+  const advance = unit.advanceAmount ?? 1000;
   const balance = unit.salePrice - advance;
   const defect = imageUrl(unit.defectImage, 280, 280);
 
@@ -144,9 +144,14 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
             <strong>{available ? rupees(advance) : rupees(unit.salePrice)}</strong>
           </div>
           {available ? (
-            <Link className="btn" href={`/book/${unit.slug}`}>
-              Reserve this unit
-            </Link>
+            <>
+              <Link className="btn btn-ghost" href={`/visit?unit=${unit.slug}`}>
+                See it first
+              </Link>
+              <Link className="btn" href={`/book/${unit.slug}`}>
+                Reserve this unit
+              </Link>
+            </>
           ) : (
             <span className="btn is-disabled">No longer available</span>
           )}

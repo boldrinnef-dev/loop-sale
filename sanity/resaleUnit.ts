@@ -219,7 +219,7 @@ export const resaleUnit = defineType({
       type: 'number',
       group: 'pricing',
       description: 'Token collected online. Balance is collected on delivery.',
-      initialValue: 500,
+      initialValue: 1000,
       validation: (Rule) => Rule.required().positive().integer(),
     }),
     defineField({

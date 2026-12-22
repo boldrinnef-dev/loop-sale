@@ -45,7 +45,7 @@ export default async function BookPage({
     );
   }
 
-  const advance = unit.advanceAmount ?? 500;
+  const advance = unit.advanceAmount ?? 1000;
   const thumb = imageUrl(unit.images?.[0]?.ref, 160, 160);
 
   return (

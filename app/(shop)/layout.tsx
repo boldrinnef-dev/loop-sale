@@ -12,6 +12,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             <span className="logo-tag">Shop</span>
           </Link>
           <div className="header-spacer" />
+          <Link className="header-link" href="/visit">
+            Visit godown
+          </Link>
           <a className="header-link" href="https://nestloop.in">
             Rent instead
           </a>
@@ -23,7 +26,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
 
       <footer className="footer">
         <div className="wrap footer-inner">
-          <span>Nestloop, Vennala, Kochi</span>
+          <span>Nestloop godown, Eroor, Kochi. Visits Mon to Sat, 10 AM to 5 PM.</span>
           <span>Every unit is one piece, photographed before it is listed.</span>
         </div>
       </footer>

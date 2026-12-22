@@ -170,8 +170,12 @@ function Hero() {
         <h1>Refurbished appliances and furniture, checked and photographed</h1>
         <p>
           Every piece here is one physical unit with its own photos, including the dents.
-          Book it, pay the balance when it reaches your door. Delivered across Kochi
-          within 20 km.
+          Book it with Rs 1,000, pay the balance when it reaches your door. Free
+          delivery within 15 km of our Eroor godown, up to 40 km.
+        </p>
+        <p className="hero-visit">
+          Want to see it running first?{' '}
+          <Link href="/visit">Book a godown visit</Link>, Monday to Saturday, 10 AM to 5 PM.
         </p>
       </div>
     </section>

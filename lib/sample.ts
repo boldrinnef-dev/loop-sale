@@ -9,7 +9,7 @@ const base = {
   category: null,
   model: null,
   warrantyEligible: true,
-  advanceAmount: 500,
+  advanceAmount: 1000,
   soldAt: null,
   images: null,
   defectImage: null
