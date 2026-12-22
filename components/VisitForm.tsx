@@ -82,6 +82,27 @@ export default function VisitForm({ whatsappNumber, unitCode, unitTitle }: Props
     if (details.trim()) lines.push(`Details: ${details.trim()}`);
     lines.push('', `Name: ${name.trim()}`, `Phone: ${phone.trim()}`);
 
+    // Save the request first, without waiting: if the sheet is slow or down,
+    // the customer still gets to WhatsApp.
+    try {
+      fetch('/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          day: day.long,
+          time: slot.range,
+          unitCode: unitCode ?? '',
+          lookingFor: wants.join(', '),
+          details: details.trim()
+        })
+      }).catch(() => {});
+    } catch {
+      /* never block the handoff */
+    }
+
     window.open(
       `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`,
       '_blank',
