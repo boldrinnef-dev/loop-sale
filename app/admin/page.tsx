@@ -32,7 +32,7 @@ export default async function AdminHome({
           <strong>Stock is not connected</strong>
           <p>
             Add <code>SANITY_API_WRITE_TOKEN</code> in Vercel: an Editor token from
-            sanity.io/manage, project Refurb Sales, API, Tokens. Then redeploy.
+            sanity.io/manage, project nestloop.in, API, Tokens. Then redeploy.
           </p>
         </div>
       </main>

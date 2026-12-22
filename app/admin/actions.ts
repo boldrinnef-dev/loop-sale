@@ -9,7 +9,7 @@ import {
   startSession
 } from '@/lib/admin/session';
 import { mutate } from '@/lib/admin/sanity-write';
-import { codeTaken, getAdminUnit, suggestCode } from '@/lib/admin/units';
+import { codeTaken, getAdminUnit, parseCode, suggestCode } from '@/lib/admin/units';
 import type { UnitStatus } from '@/lib/units';
 
 export type LoginState = { error: string | null; name?: string };
@@ -109,7 +109,7 @@ export async function saveUnit(input: UnitInput): Promise<SaveResult> {
   const session = await requireSession();
 
   const code = input.productCode.trim().toUpperCase().replace(/\s+/g, '');
-  if (!/^NLSL[A-Z]{2}\d{3,}$/.test(code)) {
+  if (!parseCode(code)) {
     return { ok: false, error: 'Product code must look like NLSLFD012: NLSL, two letters, then the number.' };
   }
   if (await codeTaken(code, input.id)) {

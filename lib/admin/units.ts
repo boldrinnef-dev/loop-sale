@@ -70,16 +70,21 @@ export async function getAdminUnit(id: string): Promise<AdminUnit | null> {
 
 /** Next free code for a category, e.g. NLSLFD013 after NLSLFD012. */
 export async function suggestCode(category: string): Promise<string> {
-  const prefix = `NLSL${CODE_TYPE[category] ?? 'OT'}`;
-  const codes = await adminQuery<string[]>(
-    `*[_type == "resaleUnit" && productCode match $p].productCode`,
-    { p: `${prefix}*` }
-  );
+  const type = CODE_TYPE[category] ?? 'OT';
+  const codes = await adminQuery<string[]>(`*[_type == "resaleUnit"].productCode`);
+  // Count both the current format (NLSLFD012) and the older one (NL-SL-FD-0057),
+  // so numbering carries on from the units already listed.
   const max = codes.reduce((m, c) => {
-    const n = Number(c.slice(prefix.length).replace(/\D/g, ''));
-    return Number.isFinite(n) && n > m ? n : m;
+    const parsed = parseCode(c);
+    return parsed && parsed.type === type && parsed.number > m ? parsed.number : m;
   }, 0);
-  return `${prefix}${String(max + 1).padStart(3, '0')}`;
+  return `NLSL${type}${String(max + 1).padStart(3, '0')}`;
+}
+
+/** NLSLFD012 or the older NL-SL-FD-0057. */
+export function parseCode(code: string): { type: string; number: number } | null {
+  const m = code.toUpperCase().match(/^NL-?SL-?([A-Z]{2})-?(\d{2,})$/);
+  return m ? { type: m[1], number: Number(m[2]) } : null;
 }
 
 export async function codeTaken(code: string, exceptId?: string): Promise<boolean> {

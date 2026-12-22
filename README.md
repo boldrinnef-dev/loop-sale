@@ -67,15 +67,16 @@ Set in Vercel (see `.env.example`):
 
 | Variable | What |
 |---|---|
-| `SANITY_API_WRITE_TOKEN` | Editor token, sanity.io/manage > Refurb Sales > API > Tokens |
+| `SANITY_API_WRITE_TOKEN` | Editor token, sanity.io/manage > nestloop.in (p7fcmqvu) > API > Tokens |
 | `ADMIN_SESSION_SECRET` | any random string, 32+ characters |
 | `ADMIN_PASSCODE` | admin: everything, including price changes on listed units |
 | `SALES_PASSCODE`, `OPS_PASSCODE` | add and edit units, change status |
 
 Rules the dashboard enforces:
 
-- Product codes are `NLSL` + type + number (`NLSLFD012`). The next free number
-  is suggested per category. Rental `NLKOC` codes are refused.
+- Product codes are `NLSL` + type + number (`NLSLFD012`); older `NL-SL-FD-0057`
+  codes are still accepted. The next free number is suggested per category,
+  counting both formats. Rental `NLKOC` codes are refused.
 - Nothing goes on sale without 3 photos, a price and a condition note. Grade B
   also needs a defect close-up.
 - Only an admin can change the price of a unit that is already listed.
