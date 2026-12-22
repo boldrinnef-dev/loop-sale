@@ -8,7 +8,7 @@ import {
   roleForPasscode,
   startSession
 } from '@/lib/admin/session';
-import { mutate } from '@/lib/admin/sanity-write';
+import { explainSanityError, mutate } from '@/lib/admin/sanity-write';
 import { codeTaken, getAdminUnit, parseCode, suggestCode } from '@/lib/admin/units';
 import type { UnitStatus } from '@/lib/units';
 
@@ -45,18 +45,26 @@ function refreshShop(slug: string | null) {
   }
 }
 
-/** One tap status change from the unit list. */
-export async function setStatus(id: string, status: UnitStatus) {
+/** One tap status change from the unit list. Returns an error sentence, or null. */
+export async function setStatus(id: string, status: UnitStatus): Promise<string | null> {
   const session = await requireSession();
-  if (!STATUSES.includes(status)) throw new Error('Unknown status');
+  if (!STATUSES.includes(status)) return 'Unknown status';
+  try {
+    return await setStatusInner(id, status, session.name);
+  } catch (e) {
+    return explainSanityError(e);
+  }
+}
+
+async function setStatusInner(id: string, status: UnitStatus, who: string): Promise<string | null> {
   const unit = await getAdminUnit(id);
-  if (!unit) throw new Error('Unit not found');
+  if (!unit) return 'This unit no longer exists.';
 
   if (status === 'available' && !publishable(unit)) {
-    throw new Error('Add at least 3 photos, a price and a condition note before listing.');
+    return 'Add at least 3 photos, a price and a condition note before listing.';
   }
 
-  const set: Record<string, unknown> = { status, updatedBy: session.name };
+  const set: Record<string, unknown> = { status, updatedBy: who };
   const unset: string[] = [];
   const now = new Date().toISOString();
   if (status === 'available' && !unit.listedAt) set.listedAt = now;
@@ -65,6 +73,7 @@ export async function setStatus(id: string, status: UnitStatus) {
 
   await mutate([{ patch: { id, ifRevisionID: unit._rev, set, ...(unset.length ? { unset } : {}) } }]);
   refreshShop(unit.slug);
+  return null;
 }
 
 export type UnitInput = {
@@ -106,6 +115,15 @@ function publishable(u: {
 }
 
 export async function saveUnit(input: UnitInput): Promise<SaveResult> {
+  try {
+    return await saveUnitInner(input);
+  } catch (e) {
+    if (e && typeof e === 'object' && 'digest' in e) throw e; // let redirects through
+    return { ok: false, error: explainSanityError(e) };
+  }
+}
+
+async function saveUnitInner(input: UnitInput): Promise<SaveResult> {
   const session = await requireSession();
 
   const code = input.productCode.trim().toUpperCase().replace(/\s+/g, '');

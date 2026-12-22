@@ -41,9 +41,10 @@ export default function StatusButtons({ id, status }: { id: string; status: Unit
     setError(null);
     start(async () => {
       try {
-        await setStatus(id, next);
-      } catch (e) {
-        setError((e as Error).message);
+        const problem = await setStatus(id, next);
+        if (problem) setError(problem);
+      } catch {
+        setError('Could not save. Check your connection and try again.');
       }
     });
   }

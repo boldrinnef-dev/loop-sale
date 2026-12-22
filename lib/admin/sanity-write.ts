@@ -14,6 +14,24 @@ export function writeConfigured(): boolean {
   return Boolean(projectId && token);
 }
 
+/** Which project and dataset the admin is pointed at. Safe to show: no secrets. */
+export function target(): string {
+  return `project ${projectId ?? '(not set)'}, dataset ${dataset}`;
+}
+
+/** Turn a failed Sanity call into a sentence staff can act on. */
+export function explainSanityError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  const status = Number(msg.match(/\((\d{3})\)/)?.[1]);
+  if (status === 401)
+    return `Sanity refused the token for ${target()}. The SANITY_API_WRITE_TOKEN in Vercel was probably made in a different Sanity project, or it has expired.`;
+  if (status === 403)
+    return `The token for ${target()} is not allowed to do this. Make a new token with Editor access.`;
+  if (status === 404)
+    return `Sanity could not find ${target()}. Check NEXT_PUBLIC_SANITY_PROJECT_ID and NEXT_PUBLIC_SANITY_DATASET in Vercel.`;
+  return `Could not reach Sanity (${target()}): ${msg.slice(0, 200)}`;
+}
+
 function base(): string {
   return `https://${projectId}.api.sanity.io/v${apiVersion}`;
 }

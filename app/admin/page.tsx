@@ -2,7 +2,7 @@ import Link from 'next/link';
 import AdminBar from '@/components/admin/AdminBar';
 import StatusButtons from '@/components/admin/StatusButtons';
 import { ROLE_LABEL, requireSession } from '@/lib/admin/session';
-import { adminImageUrl, writeConfigured } from '@/lib/admin/sanity-write';
+import { adminImageUrl, explainSanityError, writeConfigured } from '@/lib/admin/sanity-write';
 import { listUnits, type AdminUnit } from '@/lib/admin/units';
 import { categoryLabel, rupees } from '@/lib/units';
 
@@ -39,7 +39,20 @@ export default async function AdminHome({
     );
   }
 
-  const units = await listUnits();
+  let units: AdminUnit[];
+  try {
+    units = await listUnits();
+  } catch (e) {
+    return (
+      <main className="admin-wrap">
+        <AdminBar name={session.name} role={ROLE_LABEL[session.role]} />
+        <div className="admin-card">
+          <strong>Could not load stock</strong>
+          <p>{explainSanityError(e)}</p>
+        </div>
+      </main>
+    );
+  }
   const active = TABS.find((t) => t.key === tab) ?? TABS[0];
   const needle = q.trim().toLowerCase();
   const shown = units

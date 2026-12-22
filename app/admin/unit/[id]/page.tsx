@@ -4,7 +4,8 @@ import AdminBar from '@/components/admin/AdminBar';
 import StatusButtons from '@/components/admin/StatusButtons';
 import UnitForm from '@/components/admin/UnitForm';
 import { ROLE_LABEL, requireSession } from '@/lib/admin/session';
-import { adminImageUrl } from '@/lib/admin/sanity-write';
+import { adminImageUrl, explainSanityError } from '@/lib/admin/sanity-write';
+import type { AdminUnit } from '@/lib/admin/units';
 import { getAdminUnit } from '@/lib/admin/units';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,20 @@ export const dynamic = 'force-dynamic';
 export default async function EditUnitPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   const { id } = await params;
-  const unit = await getAdminUnit(decodeURIComponent(id));
+  let unit: AdminUnit | null;
+  try {
+    unit = await getAdminUnit(decodeURIComponent(id));
+  } catch (e) {
+    return (
+      <main className="admin-wrap">
+        <AdminBar name={session.name} role={ROLE_LABEL[session.role]} />
+        <div className="admin-card">
+          <strong>Could not load this unit</strong>
+          <p>{explainSanityError(e)}</p>
+        </div>
+      </main>
+    );
+  }
   if (!unit) notFound();
 
   const previews: Record<string, string> = {};
