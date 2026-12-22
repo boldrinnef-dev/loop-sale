@@ -5,6 +5,7 @@ import UnitCard from '@/components/UnitCard';
 import { sanityConfigured } from '@/lib/sanity';
 import { SAMPLE_UNITS } from '@/lib/sample';
 import { CATEGORIES, getCatalog, type Unit } from '@/lib/units';
+import { FREE_RADIUS_KM, MAX_RADIUS_KM, PER_KM } from '@/lib/delivery';
 
 export const revalidate = 60;
 
@@ -64,7 +65,7 @@ export default async function CatalogPage({
         </nav>
       )}
 
-      <div className="wrap catalog">
+      <div className="wrap catalog" id="stock">
         {present.length > 0 && (
           <Filters active={active} categories={present} units={everything} />
         )}
@@ -107,6 +108,8 @@ export default async function CatalogPage({
           )}
         </div>
       </div>
+
+      <Faq />
     </main>
   );
 }
@@ -167,16 +170,66 @@ function Hero() {
   return (
     <section className="hero">
       <div className="wrap hero-inner">
-        <h1>Refurbished appliances and furniture, checked and photographed</h1>
-        <p>
-          Every piece here is one physical unit with its own photos, including the dents.
-          Book it with Rs 1,000, pay the balance when it reaches your door. Free
-          delivery within 15 km of our Eroor godown, up to 40 km.
-        </p>
-        <p className="hero-visit">
-          Want to see it running first?{' '}
-          <Link href="/visit">Book a godown visit</Link>, Monday to Saturday, 10 AM to 5 PM.
-        </p>
+        <h1>
+          Set up your home <em>for less.</em>
+        </h1>
+        <p>Rent or buy appliances and furniture in Kochi.</p>
+        <div className="hero-actions">
+          <a className="btn btn-small" href="#stock">
+            See what is in stock
+          </a>
+          <Link className="btn btn-small btn-ghost" href="/visit">
+            Visit the godown
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FAQ: { q: string; a: React.ReactNode }[] = [
+  {
+    q: 'What does Nestloop do?',
+    a: 'We rent and sell home essentials in Kochi: refurbished fridges and washing machines, plus furniture. This page is for buying. To rent monthly instead, go to nestloop.in.'
+  },
+  {
+    q: 'Is the unit in the photos the one I get?',
+    a: 'Yes. Every listing is one physical unit with its own photos, dents included. Grade A works and looks clean; Grade B works and shows wear, with a close-up of every mark. Once a unit sells, it is gone.'
+  },
+  {
+    q: 'How do I book?',
+    a: `Pay Rs 1,000 to book the unit and your delivery slot. The rest is paid when it reaches your door, in cash or UPI. The Rs 1,000 is part of the price, not an extra.`
+  },
+  {
+    q: 'How much is delivery?',
+    a: `Free within ${FREE_RADIUS_KM} km of our Eroor godown. Beyond that it is Rs ${PER_KM} a km, up to ${MAX_RADIUS_KM} km. Enter your pincode at the top of the page to see your fee before you book.`
+  },
+  {
+    q: 'Can I see it working before I buy?',
+    a: (
+      <>
+        Yes. <Link href="/visit">Book a godown visit</Link>, Monday to Saturday, 10 AM to 5
+        PM, and we will switch it on in front of you.
+      </>
+    )
+  },
+  {
+    q: 'What if something goes wrong after delivery?',
+    a: 'Every refurbished appliance comes with a one-month warranty: if a fault shows up in that month, we exchange it. You can add a six-month extended warranty when you book.'
+  }
+];
+
+function Faq() {
+  return (
+    <section className="faq" id="faq">
+      <div className="wrap">
+        <h2>Questions people ask</h2>
+        {FAQ.map((item) => (
+          <details key={item.q} className="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

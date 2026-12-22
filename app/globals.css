@@ -1570,3 +1570,63 @@ a:hover {
 .admin-error {
   font-weight: 600;
 }
+
+/* Hero tagline and FAQ */
+.hero h1 em {
+  font-style: normal;
+  color: var(--rust);
+}
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.hero-actions .btn {
+  flex: none;
+  padding: 0 18px;
+}
+.catalog {
+  scroll-margin-top: 80px;
+}
+.faq {
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  padding: 34px 0 44px;
+}
+.faq h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+.faq-item {
+  border-bottom: 1px solid var(--line);
+  max-width: 720px;
+}
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 15px 28px 15px 0;
+  font-size: 15px;
+  font-weight: 600;
+  position: relative;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: '+';
+  position: absolute;
+  right: 4px;
+  top: 13px;
+  font-size: 18px;
+  color: var(--muted);
+}
+.faq-item[open] summary::after {
+  content: '–';
+}
+.faq-item p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
