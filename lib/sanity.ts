@@ -16,7 +16,7 @@ export async function sanityFetch<T>(
   if (!projectId) return null;
 
   const url = new URL(
-    `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`
+    `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`
   );
   url.searchParams.set('query', query);
   for (const [key, value] of Object.entries(params)) {
@@ -24,8 +24,10 @@ export async function sanityFetch<T>(
   }
 
   const res = await fetch(url.toString(), {
-    // Catalog changes when someone publishes a unit, so a short window is fine.
-    next: { revalidate: 15 }
+    // Tagged so the admin can refresh every page that lists stock the moment
+    // a unit changes (updateTag('units')). The 15 s window is only a backstop
+    // for edits made in the Studio, which does not trigger the tag.
+    next: { revalidate: 15, tags: ['units'] }
   });
 
   if (!res.ok) {

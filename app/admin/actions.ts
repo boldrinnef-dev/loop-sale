@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
   endSession,
@@ -37,6 +37,9 @@ export async function nextCode(category: string): Promise<string> {
 const STATUSES: UnitStatus[] = ['draft', 'available', 'reserved', 'sold', 'withdrawn'];
 
 function refreshShop(slug: string | null) {
+  // Expire the cached stock everywhere: homepage tiles, unit pages, booking
+  // pages. The next visitor gets the new status, not a 15-second-old copy.
+  updateTag('units');
   revalidatePath('/admin');
   revalidatePath('/');
   if (slug) {
