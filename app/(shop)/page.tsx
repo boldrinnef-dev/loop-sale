@@ -77,21 +77,6 @@ export default async function CatalogPage({
         )}
 
         <div className="catalog-main">
-          <form className="shop-search" action="/#stock" role="search">
-            {active.c ? <input type="hidden" name="c" value={active.c} /> : null}
-            {active.g ? <input type="hidden" name="g" value={active.g} /> : null}
-            {active.p ? <input type="hidden" name="p" value={active.p} /> : null}
-            <input
-              type="search"
-              name="q"
-              defaultValue={query}
-              placeholder="Search: fridge, washing machine, LG, 190 L…"
-              aria-label="Search the stock"
-            />
-            <button type="submit" className="btn btn-small">
-              Search
-            </button>
-          </form>
           {query ? (
             <p className="search-note">
               Showing results for <strong>“{query}”</strong>.{' '}

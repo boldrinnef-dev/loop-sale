@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import HeaderSearch from '@/components/HeaderSearch';
 import DeliveryCheckControl from '@/components/DeliveryCheck';
 
 /** Everything a shopper sees. The Studio sits outside this on purpose. */
@@ -11,7 +13,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             <span className="logo-name">Nestloop</span>
             <span className="logo-tag">Shop</span>
           </Link>
-          <div className="header-spacer" />
+          <Suspense fallback={<div className="header-search" />}>
+            <HeaderSearch />
+          </Suspense>
           <Link className="header-link" href="/visit">
             Visit godown
           </Link>
