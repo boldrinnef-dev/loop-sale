@@ -4,7 +4,7 @@ import SetupNotice from '@/components/SetupNotice';
 import UnitCard from '@/components/UnitCard';
 import { sanityConfigured } from '@/lib/sanity';
 import { SAMPLE_UNITS } from '@/lib/sample';
-import { CATEGORIES, getCatalog, type Unit } from '@/lib/units';
+import { CATEGORIES, categoryLabel, getCatalog, type Unit } from '@/lib/units';
 import { FREE_RADIUS_KM, MAX_RADIUS_KM, PER_KM } from '@/lib/delivery';
 
 export const revalidate = 15;
@@ -14,7 +14,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
 export default async function CatalogPage({
   searchParams
 }: {
-  searchParams: Promise<{ c?: string; p?: string; g?: string }>;
+  searchParams: Promise<{ c?: string; p?: string; g?: string; q?: string }>;
 }) {
   const sp = await searchParams;
 
@@ -37,9 +37,15 @@ export default async function CatalogPage({
     g: sp.g === 'A' || sp.g === 'B' ? sp.g : null
   };
 
-  const filtering = Boolean(active.c || active.p || active.g);
-  const available = catalog.available.filter((u) => matches(u, active));
-  const sold = catalog.recentlySold.filter((u) => matches(u, active));
+  const query = (sp.q ?? '').trim().slice(0, 60);
+  const filtering = Boolean(active.c || active.p || active.g || query);
+  const fits = (u: Unit) => matches(u, active) && searchHit(u, query);
+  const available = catalog.available.filter(fits);
+  // Reserved units stay in the main grid, marked, so the catalogue shows
+  // stock moving. Only sold units drop into the section below.
+  const reserved = catalog.recentlySold.filter((u) => u.status === 'reserved').filter(fits);
+  const sold = catalog.recentlySold.filter((u) => u.status === 'sold').filter(fits);
+  const shown = [...available, ...reserved];
 
   return (
     <main>
@@ -71,19 +77,41 @@ export default async function CatalogPage({
         )}
 
         <div className="catalog-main">
+          <form className="shop-search" action="/#stock" role="search">
+            {active.c ? <input type="hidden" name="c" value={active.c} /> : null}
+            {active.g ? <input type="hidden" name="g" value={active.g} /> : null}
+            {active.p ? <input type="hidden" name="p" value={active.p} /> : null}
+            <input
+              type="search"
+              name="q"
+              defaultValue={query}
+              placeholder="Search: fridge, washing machine, LG, 190 L…"
+              aria-label="Search the stock"
+            />
+            <button type="submit" className="btn btn-small">
+              Search
+            </button>
+          </form>
+          {query ? (
+            <p className="search-note">
+              Showing results for <strong>“{query}”</strong>.{' '}
+              <Link href="/#stock">Clear search</Link>
+            </p>
+          ) : null}
+
           <div className="count-row">
             <strong>
-              {available.length}{' '}
-              {available.length === 1 ? 'unit in stock' : 'units in stock'}
+              {available.length} available
+              {reserved.length > 0 ? ` · ${reserved.length} reserved` : ''}
             </strong>
-            {available.length > 0 && (
+            {shown.length > 0 && (
               <span>Every unit is one piece. Once it goes, it is gone.</span>
             )}
           </div>
 
-          {available.length > 0 ? (
+          {shown.length > 0 ? (
             <div className="grid">
-              {available.map((unit) => (
+              {shown.map((unit) => (
                 <UnitCard key={unit.productCode} unit={unit} />
               ))}
             </div>
@@ -154,6 +182,28 @@ function SoldOut({ filtering, hasSold }: { filtering: boolean; hasSold: boolean 
       )}
     </div>
   );
+}
+
+/** Every word typed must appear somewhere in the unit's title, brand, code, size or category. */
+function searchHit(unit: Unit, query: string): boolean {
+  if (!query) return true;
+  const hay = [
+    unit.title,
+    unit.brand,
+    unit.model,
+    unit.capacity,
+    unit.productCode,
+    categoryLabel(unit.category),
+    unit.category === 'refrigerator' ? 'fridge' : '',
+    unit.grade ? `grade ${unit.grade}` : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => hay.includes(word.replace(/s$/, '')));
 }
 
 function matches(unit: Unit, active: Active): boolean {
