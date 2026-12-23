@@ -9,9 +9,8 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
     <>
       <header className="header">
         <div className="wrap header-inner">
-          <Link href="/" className="logo">
-            <span className="logo-name">Nestloop</span>
-            <span className="logo-tag">Shop</span>
+          <Link href="/" className="logo logo-img" aria-label="Refurb by Nestloop, shop home">
+            <img src="/brand/refurb-logo.png" alt="Refurb by Nestloop" width={168} height={40} />
           </Link>
           <Suspense fallback={<div className="header-search" />}>
             <HeaderSearch />

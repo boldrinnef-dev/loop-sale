@@ -202,19 +202,41 @@ function matches(unit: Unit, active: Active): boolean {
 }
 
 function Hero() {
+  // The banner carries the headline and two drawn buttons. Transparent links
+  // sit exactly over those buttons, measured from the artwork in percent so
+  // they stay aligned at every screen width. Separate artwork for phones.
   return (
-    <section className="hero">
-      <div className="wrap hero-inner">
-        <h1>
-          Set up your home <em>for less.</em>
-        </h1>
-        <p>Rent or buy appliances and furniture in Kochi.</p>
-        <div className="hero-actions">
-          <a className="btn btn-small" href="#stock">
-            See what is in stock
+    <section className="hero hero-banner">
+      <h1 className="sr-only">Set up your home for less. Rent or buy appliances and furniture in Kochi.</h1>
+      <div className="wrap">
+        <div className="banner banner-desktop">
+          <img
+            src="/banner/home-desktop.webp"
+            alt="Set up your home for less. Rent or buy appliances and furniture in Kochi."
+            width={2400}
+            height={600}
+            fetchPriority="high"
+          />
+          <a className="banner-hit" href="#stock" style={{ left: '4.5%', top: '70%', width: '21.6%', height: '19.4%' }}>
+            <span className="sr-only">See what is in stock</span>
           </a>
-          <Link className="btn btn-small btn-ghost" href="/visit">
-            Visit the godown
+          <Link className="banner-hit" href="/visit" style={{ left: '26.9%', top: '70%', width: '19.2%', height: '19.4%' }}>
+            <span className="sr-only">Visit the godown</span>
+          </Link>
+        </div>
+        <div className="banner banner-phone">
+          <img
+            src="/banner/home-phone.webp"
+            alt="Set up your home for less. Rent or buy appliances and furniture in Kochi."
+            width={1080}
+            height={1080}
+            fetchPriority="high"
+          />
+          <a className="banner-hit" href="#stock" style={{ left: '4.6%', top: '33.7%', width: '46.2%', height: '11.5%' }}>
+            <span className="sr-only">See what is in stock</span>
+          </a>
+          <Link className="banner-hit" href="/visit" style={{ left: '52.6%', top: '33.7%', width: '42.9%', height: '11.5%' }}>
+            <span className="sr-only">Visit the godown</span>
           </Link>
         </div>
       </div>
