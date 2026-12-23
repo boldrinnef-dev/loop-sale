@@ -215,7 +215,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'What if something goes wrong after delivery?',
-    a: 'Every refurbished appliance comes with a one-month warranty: if a fault shows up in that month, we exchange it. You can add a six-month extended warranty when you book.'
+    a: 'Every refurbished appliance comes with a one-month warranty: if a fault shows up in that month, we exchange it. When you book you can add six months of repairs on top: Silver, Rs 499, covers the technician\'s labour and you pay only for parts; Gold, Rs 899, covers labour and parts both.'
   }
 ];
 

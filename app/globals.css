@@ -1782,3 +1782,13 @@ a:hover {
 .video-tile .photo-state {
   z-index: 1;
 }
+
+/* Warranty plan choice */
+.warranty-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.warranty-plans .warranty {
+  margin: 0;
+}

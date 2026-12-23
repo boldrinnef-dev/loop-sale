@@ -97,11 +97,25 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {}, vid
         },
         body: blob
       });
-      const json = (await res.json()) as { ref?: string; error?: string };
-      if (!res.ok || !json.ref) throw new Error(json.error || 'Upload failed');
+      const json = (await res.json().catch(() => ({}))) as { ref?: string; error?: string };
+      if (!res.ok || !json.ref) {
+        throw new Error(
+          json.error ||
+            (res.status === 413
+              ? `The video is still too large (${(blob.size / 1048576).toFixed(1)} MB). Try a shorter clip.`
+              : `Upload failed (error ${res.status}).`)
+        );
+      }
       setClip({ ref: json.ref, preview });
     } catch (e) {
-      setClip({ ref: null, preview, error: (e as Error).message || 'Could not add this video.' });
+      const msg = (e as Error).message || '';
+      setClip({
+        ref: null,
+        preview,
+        error: /failed to fetch|network|load failed/i.test(msg)
+          ? 'The upload was cut off. Reload the page (the site may have just updated) and add the video again.'
+          : msg || 'Could not add this video.'
+      });
     }
   }
 
@@ -438,8 +452,8 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {}, vid
         <label className="warranty">
           <input type="checkbox" checked={warranty} onChange={(e) => setWarranty(e.target.checked)} />
           <span>
-            <strong>Offer the Rs 499 extended warranty</strong>
-            <span>Six months, on top of the standard one-month exchange.</span>
+            <strong>Offer the extended warranty plans</strong>
+            <span>Silver Rs 499 (labour free) and Gold Rs 899 (labour and parts), six months, on top of the included one-month exchange.</span>
           </span>
         </label>
       </section>

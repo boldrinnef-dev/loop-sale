@@ -6,7 +6,19 @@ import { uploadFile, uploadImage, writeConfigured } from '@/lib/admin/sanity-wri
 const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(req: Request) {
-  if (!(await getSession())) return Response.json({ error: 'Sign in again.' }, { status: 401 });
+  // Read the whole upload before answering anything. Answering early (say,
+  // "sign in again") while the phone is still sending makes the browser drop
+  // the connection and show "Failed to fetch" instead of the real reason.
+  let body: ArrayBuffer;
+  try {
+    body = await req.arrayBuffer();
+  } catch {
+    return Response.json({ error: 'The upload was cut off. Try again on a steadier connection.' }, { status: 400 });
+  }
+
+  if (!(await getSession())) {
+    return Response.json({ error: 'Your sign-in has expired. Reload the page and sign in again.' }, { status: 401 });
+  }
   if (!writeConfigured()) {
     return Response.json({ error: 'Uploads are not set up yet (no Sanity token).' }, { status: 503 });
   }
@@ -17,7 +29,6 @@ export async function POST(req: Request) {
   if (!isImage && !isVideo) {
     return Response.json({ error: 'Only photos (JPEG, PNG, WebP) or videos (MP4, WebM, MOV).' }, { status: 415 });
   }
-  const body = await req.arrayBuffer();
   if (body.byteLength === 0 || body.byteLength > MAX_BYTES) {
     return Response.json({ error: 'File is empty or over 4 MB.' }, { status: 413 });
   }

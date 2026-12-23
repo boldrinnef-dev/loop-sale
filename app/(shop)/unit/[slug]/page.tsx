@@ -130,7 +130,7 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
             />
             <Note text="Powered on and shown working before our team leaves." />
             {unit.warrantyEligible && (
-              <Note text="Six month check in warranty available for Rs 499, with exchange if it fails." />
+              <Note text="One month warranty with exchange included. Extend to six months of repairs: Silver Rs 499 (labour free) or Gold Rs 899 (labour and parts)." />
             )}
           </div>
         </div>
