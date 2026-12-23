@@ -25,7 +25,7 @@ export async function sanityFetch<T>(
 
   const res = await fetch(url.toString(), {
     // Catalog changes when someone publishes a unit, so a short window is fine.
-    next: { revalidate: 60 }
+    next: { revalidate: 15 }
   });
 
   if (!res.ok) {

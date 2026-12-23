@@ -14,7 +14,7 @@ import {
   type Unit
 } from '@/lib/units';
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 const INCLUDED_LABELS: Record<string, string> = {
   'inlet-pipe': 'Inlet pipe',

@@ -6,7 +6,7 @@ import { imageUrl, sanityConfigured } from '@/lib/sanity';
 import { SAMPLE_UNITS } from '@/lib/sample';
 import { getUnit, rupees, type Unit } from '@/lib/units';
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: 'Reserve this unit, Nestloop Shop',

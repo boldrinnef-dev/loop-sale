@@ -7,7 +7,7 @@ import { SAMPLE_UNITS } from '@/lib/sample';
 import { CATEGORIES, getCatalog, type Unit } from '@/lib/units';
 import { FREE_RADIUS_KM, MAX_RADIUS_KM, PER_KM } from '@/lib/delivery';
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
 
