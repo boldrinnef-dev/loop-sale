@@ -14,11 +14,18 @@ type Props = {
   unit?: AdminUnit;
   suggestedCode?: string;
   previews?: Record<string, string>;
+  videoUrl?: string | null;
 };
+
+type Clip = { ref: string | null; preview: string; state?: string; error?: string };
+
+/** Videos are shrunk on the phone to fit the 4 MB upload limit. */
+const MAX_VIDEO_SECONDS = 30;
+const VIDEO_BUDGET_BYTES = 3.6 * 1024 * 1024;
 
 const MAX_PHOTOS = 10;
 
-export default function UnitForm({ role, unit, suggestedCode, previews = {} }: Props) {
+export default function UnitForm({ role, unit, suggestedCode, previews = {}, videoUrl }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -45,11 +52,58 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
       ? { key: 'defect', ref: unit.defectImage, preview: previews[unit.defectImage] ?? '' }
       : null
   );
+  const [clip, setClip] = useState<Clip | null>(
+    unit?.video ? { ref: unit.video, preview: videoUrl ?? '' } : null
+  );
+  const videoInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const defectInput = useRef<HTMLInputElement>(null);
 
   const locked = Boolean(unit && unit.status !== 'draft' && role !== 'admin');
-  const uploading = photos.some((p) => !p.ref && !p.error) || Boolean(defect && !defect.ref && !defect.error);
+  const uploading =
+    photos.some((p) => !p.ref && !p.error) ||
+    Boolean(defect && !defect.ref && !defect.error) ||
+    Boolean(clip && !clip.ref && !clip.error);
+
+  async function addVideo(files: FileList | null) {
+    const file = files?.[0];
+    if (videoInput.current) videoInput.current.value = '';
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setClip({ ref: null, preview, state: 'Checking…' });
+    try {
+      const duration = await videoDuration(preview);
+      if (duration > MAX_VIDEO_SECONDS + 1) {
+        setClip({ ref: null, preview, error: `This clip is ${Math.round(duration)} seconds. Keep it under ${MAX_VIDEO_SECONDS}.` });
+        return;
+      }
+      let blob: Blob = file;
+      const playable = /^video\/(mp4|webm|quicktime)$/.test(file.type);
+      if (!playable || file.size > VIDEO_BUDGET_BYTES) {
+        blob = await shrinkVideo(preview, duration, (pct) =>
+          setClip({ ref: null, preview, state: `Preparing video… ${pct}%` })
+        );
+      }
+      if (blob.size > 4 * 1024 * 1024) {
+        setClip({ ref: null, preview, error: 'Still too large after shrinking. Try a shorter clip.' });
+        return;
+      }
+      setClip({ ref: null, preview, state: 'Uploading…' });
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': blob.type.split(';')[0] || 'video/mp4',
+          'X-Filename': `${code || 'unit'}-video.${blob.type.includes('webm') ? 'webm' : 'mp4'}`
+        },
+        body: blob
+      });
+      const json = (await res.json()) as { ref?: string; error?: string };
+      if (!res.ok || !json.ref) throw new Error(json.error || 'Upload failed');
+      setClip({ ref: json.ref, preview });
+    } catch (e) {
+      setClip({ ref: null, preview, error: (e as Error).message || 'Could not add this video.' });
+    }
+  }
 
   async function changeCategory(value: string) {
     setCategory(value);
@@ -117,6 +171,7 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
       warrantyEligible: warranty,
       images: photos.filter((p) => p.ref).map((p) => ({ key: p.key, ref: p.ref! })),
       defectImage: defect?.ref ?? null,
+      video: clip?.ref ?? null,
       status
     };
     start(async () => {
@@ -188,6 +243,40 @@ export default function UnitForm({ role, unit, suggestedCode, previews = {} }: P
           multiple
           hidden
           onChange={(e) => addPhotos(e.target.files)}
+        />
+      </section>
+
+      <section className="admin-section">
+        <h2>Video (optional)</h2>
+        <p className="field-help">
+          Up to {MAX_VIDEO_SECONDS} seconds of the unit running. It is shrunk on your phone before
+          upload, so keep this page open until it says done.
+        </p>
+        {clip ? (
+          <div className="video-tile">
+            {clip.preview ? <video src={clip.preview} controls playsInline muted /> : null}
+            {clip.state && !clip.ref && !clip.error ? <span className="photo-state">{clip.state}</span> : null}
+            {clip.error ? <span className="photo-state">Failed</span> : null}
+            <div className="photo-tools">
+              <button type="button" onClick={() => setClip(null)} aria-label="Remove video">
+                ✕ Remove
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="photo-grid">
+            <button type="button" className="photo-add" onClick={() => videoInput.current?.click()}>
+              + Add video
+            </button>
+          </div>
+        )}
+        {clip?.error ? <p className="field-note bad">{clip.error}</p> : null}
+        <input
+          ref={videoInput}
+          type="file"
+          accept="video/*"
+          hidden
+          onChange={(e) => addVideo(e.target.files)}
         />
       </section>
 
@@ -417,4 +506,76 @@ async function shrink(file: File, maxSide: number, quality: number): Promise<Blo
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not read photo'))), 'image/jpeg', quality)
   );
+}
+
+function videoDuration(src: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+    v.muted = true;
+    v.onloadedmetadata = () => resolve(v.duration || 0);
+    v.onerror = () => reject(new Error('This phone cannot read that video file.'));
+    v.src = src;
+  });
+}
+
+/**
+ * Re-encode a clip to about 720p, silent, at a bitrate that fits the upload
+ * budget. Plays the video into a canvas and records the canvas, so it takes
+ * roughly as long as the clip itself.
+ */
+async function shrinkVideo(
+  src: string,
+  duration: number,
+  onProgress: (pct: number) => void
+): Promise<Blob> {
+  if (typeof MediaRecorder === 'undefined') {
+    throw new Error('This browser cannot shrink videos. Use Chrome, or a clip under 3.5 MB.');
+  }
+  const v = document.createElement('video');
+  v.src = src;
+  v.muted = true;
+  v.playsInline = true;
+  await new Promise<void>((resolve, reject) => {
+    v.onloadeddata = () => resolve();
+    v.onerror = () => reject(new Error('This phone cannot read that video file.'));
+  });
+
+  const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round((v.videoWidth * scale) / 2) * 2;
+  canvas.height = Math.round((v.videoHeight * scale) / 2) * 2;
+  const ctx = canvas.getContext('2d')!;
+  const stream = canvas.captureStream(24);
+
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) =>
+    MediaRecorder.isTypeSupported(t)
+  );
+  if (!mime) throw new Error('This browser cannot shrink videos. Use Chrome.');
+  const bitrate = Math.max(400_000, Math.min(1_400_000, (VIDEO_BUDGET_BYTES * 8) / Math.max(duration, 1)));
+  const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise<Blob>((resolve) => {
+    recorder.onstop = () => resolve(new Blob(chunks, { type: mime.split(';')[0] }));
+  });
+
+  let raf = 0;
+  const draw = () => {
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    onProgress(Math.min(99, Math.round((v.currentTime / Math.max(duration, 0.1)) * 100)));
+    if (!v.ended && !v.paused) raf = requestAnimationFrame(draw);
+  };
+
+  recorder.start(1000);
+  await v.play();
+  draw();
+  await new Promise<void>((resolve) => {
+    v.onended = () => resolve();
+  });
+  cancelAnimationFrame(raf);
+  recorder.stop();
+  stream.getTracks().forEach((t) => t.stop());
+  onProgress(100);
+  return done;
 }

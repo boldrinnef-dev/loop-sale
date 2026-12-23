@@ -118,6 +118,7 @@ export type UnitInput = {
   warrantyEligible: boolean;
   images: { key: string; ref: string }[];
   defectImage: string | null;
+  video: string | null;
   /** 'draft' to save without listing, 'available' to put it on the site. */
   status: 'draft' | 'available';
 };
@@ -214,6 +215,9 @@ async function saveUnitInner(input: UnitInput): Promise<SaveResult> {
     })),
     defectImage: input.defectImage
       ? { _type: 'image', asset: { _type: 'reference', _ref: input.defectImage } }
+      : undefined,
+    video: input.video
+      ? { _type: 'file', asset: { _type: 'reference', _ref: input.video } }
       : undefined,
     status,
     updatedBy: session.name

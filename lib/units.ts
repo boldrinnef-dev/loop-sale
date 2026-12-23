@@ -28,6 +28,7 @@ export type Unit = {
   soldAt: string | null;
   images: SanityImage[] | null;
   defectImage: string | null;
+  video?: string | null;
 };
 
 const FIELDS = `
@@ -49,7 +50,8 @@ const FIELDS = `
   status,
   soldAt,
   "images": images[]{ "ref": asset._ref, alt, shotType },
-  "defectImage": defectImage.asset._ref
+  "defectImage": defectImage.asset._ref,
+  "video": video.asset._ref
 `;
 
 /**

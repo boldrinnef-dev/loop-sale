@@ -316,6 +316,13 @@ export const resaleUnit = defineType({
       readOnly: true,
     }),
     defineField({
+      name: 'video',
+      title: 'Video of the unit running',
+      type: 'file',
+      options: { accept: 'video/*' },
+      description: 'Optional. Up to 30 seconds. Added from /admin, which shrinks it on the phone.',
+    }),
+    defineField({
       name: 'advancePaid',
       title: 'Advance received (Rs)',
       type: 'number',

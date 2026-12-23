@@ -77,9 +77,29 @@ export async function uploadImage(body: ArrayBuffer, contentType: string, filena
   return json.document._id;
 }
 
+/** Upload one video file. Returns the asset id, e.g. file-abc123-mp4. */
+export async function uploadFile(body: ArrayBuffer, contentType: string, filename: string) {
+  const url = `${base()}/assets/files/${dataset}?filename=${encodeURIComponent(filename)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: headers({ 'Content-Type': contentType }),
+    body,
+    cache: 'no-store'
+  });
+  if (!res.ok) throw new Error(`Video upload failed (${res.status}): ${await res.text()}`);
+  const json = (await res.json()) as { document: { _id: string } };
+  return json.document._id;
+}
+
+export function adminFileUrl(ref: string | null | undefined): string | null {
+  if (!ref || !projectId) return null;
+  const m = ref.match(/^file-([a-zA-Z0-9]+)-([a-z0-9]+)$/);
+  return m ? `https://cdn.sanity.io/files/${projectId}/${dataset}/${m[1]}.${m[2]}` : null;
+}
+
 export function adminImageUrl(ref: string | null | undefined, width: number): string | null {
   if (!ref || !projectId) return null;
   const [, id, dims, ext] = ref.split('-');
   if (!id || !dims || !ext) return null;
-  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${id}-${dims}.${ext}?w=${width}&h=${width}&fit=crop&auto=format`;
+  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${id}-${dims}.${ext}?w=${width}&h=${width}&fit=max&auto=format`;
 }

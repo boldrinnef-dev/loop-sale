@@ -4,7 +4,7 @@ import AdminBar from '@/components/admin/AdminBar';
 import StatusButtons from '@/components/admin/StatusButtons';
 import UnitForm from '@/components/admin/UnitForm';
 import { ROLE_LABEL, requireSession } from '@/lib/admin/session';
-import { adminImageUrl, explainSanityError } from '@/lib/admin/sanity-write';
+import { adminFileUrl, adminImageUrl, explainSanityError } from '@/lib/admin/sanity-write';
 import type { AdminUnit } from '@/lib/admin/units';
 import { getAdminUnit } from '@/lib/admin/units';
 
@@ -58,7 +58,12 @@ export default async function EditUnitPage({ params }: { params: Promise<{ id: s
           paid={unit.advancePaid ? { amount: unit.advancePaid, mode: unit.advanceMode ?? '' } : null}
         />
       </div>
-      <UnitForm role={session.role} unit={unit} previews={previews} />
+      <UnitForm
+        role={session.role}
+        unit={unit}
+        previews={previews}
+        videoUrl={adminFileUrl(unit.video)}
+      />
     </main>
   );
 }

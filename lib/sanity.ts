@@ -36,6 +36,14 @@ export async function sanityFetch<T>(
   return json.result;
 }
 
+/** CDN URL for a file asset _ref such as file-abc123-mp4 (used for unit videos). */
+export function fileUrl(ref: string | null | undefined): string | null {
+  if (!ref || !projectId) return null;
+  const m = ref.match(/^file-([a-zA-Z0-9]+)-([a-z0-9]+)$/);
+  if (!m) return null;
+  return `https://cdn.sanity.io/files/${projectId}/${dataset}/${m[1]}.${m[2]}`;
+}
+
 /**
  * Build a CDN URL from an asset _ref such as
  * image-abc123...-1600x1200-jpg
@@ -43,7 +51,9 @@ export async function sanityFetch<T>(
 export function imageUrl(
   ref: string | null | undefined,
   width: number,
-  height?: number
+  height?: number,
+  /** 'max' keeps the whole photo (no cropping) and fits it inside width x height. */
+  fit: 'crop' | 'max' = 'crop'
 ): string | null {
   if (!ref || !projectId) return null;
 
@@ -54,7 +64,7 @@ export function imageUrl(
   const query = new URLSearchParams({
     w: String(width),
     auto: 'format',
-    fit: 'crop'
+    fit
   });
   if (height) query.set('h', String(height));
 

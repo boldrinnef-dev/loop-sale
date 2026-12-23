@@ -51,6 +51,7 @@ export type AdminUnit = {
   status: UnitStatus | null;
   images: { key: string; ref: string }[] | null;
   defectImage: string | null;
+  video: string | null;
   listedAt: string | null;
   soldAt: string | null;
   updatedBy: string | null;
@@ -61,7 +62,8 @@ const FIELDS = `_id, _rev, productCode, "slug": slug.current, title, category, b
   capacity, approxAgeYears, grade, conditionNote, salePrice, strikePrice, advanceAmount, advancePaid, advanceMode, advancePaidAt,
   warrantyEligible, status, listedAt, soldAt, updatedBy, _updatedAt,
   "images": images[]{ "key": _key, "ref": asset._ref },
-  "defectImage": defectImage.asset._ref`;
+  "defectImage": defectImage.asset._ref,
+  "video": video.asset._ref`;
 
 export async function listUnits(): Promise<AdminUnit[]> {
   return adminQuery<AdminUnit[]>(

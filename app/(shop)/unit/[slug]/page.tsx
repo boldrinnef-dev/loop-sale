@@ -54,7 +54,7 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
   const off = discountPercent(unit);
   const advance = unit.advanceAmount ?? 1000;
   const balance = unit.salePrice - advance;
-  const defect = imageUrl(unit.defectImage, 280, 280);
+  const defect = imageUrl(unit.defectImage, 400, 400, 'max');
 
   return (
     <main className="wrap unit">
@@ -77,6 +77,7 @@ export default async function UnitPage({ params }: { params: Promise<{ slug: str
           images={unit.images ?? []}
           title={unit.title}
           sold={available ? null : unit.status === 'sold' ? 'SOLD' : 'RESERVED'}
+          video={unit.video}
         />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

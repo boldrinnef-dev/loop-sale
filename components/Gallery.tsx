@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { imageUrl } from '@/lib/sanity';
+import { fileUrl, imageUrl } from '@/lib/sanity';
 import type { SanityImage } from '@/lib/units';
 
 const SHOT_LABELS: Record<string, string> = {
@@ -27,17 +27,23 @@ const SWIPE_PX = 40;
 export default function Gallery({
   images,
   title,
-  sold
+  sold,
+  video
 }: {
   images: SanityImage[];
   title: string;
   sold: string | null;
+  /** Optional clip of the unit running, shown as the last slide. */
+  video?: string | null;
 }) {
   const [active, setActive] = useState(0);
   const touchX = useRef<number | null>(null);
 
-  const count = images.length;
-  const main = imageUrl(images[active]?.ref, 1000, 750);
+  const clip = fileUrl(video);
+  const count = images.length + (clip ? 1 : 0);
+  const onClip = Boolean(clip) && active === images.length;
+  const main = onClip ? null : imageUrl(images[active]?.ref, 1400, 1400, 'max');
+  const poster = imageUrl(images[0]?.ref, 1000, 1000, 'max') ?? undefined;
 
   const go = (delta: number) => {
     if (count < 2) return;
@@ -58,7 +64,18 @@ export default function Gallery({
           touchX.current = null;
         }}
       >
-        {main ? (
+        {onClip && clip ? (
+          // Nothing downloads until someone presses play.
+          <video
+            key={clip}
+            src={clip}
+            poster={poster}
+            controls
+            playsInline
+            preload="none"
+            className="gallery-video"
+          />
+        ) : main ? (
           <img src={main} alt={images[active]?.alt || title} draggable={false} />
         ) : (
           <span className="mono photo-note">PHOTO PENDING</span>
@@ -94,7 +111,7 @@ export default function Gallery({
       {count > 1 && (
         <div className="thumbs">
           {images.map((shot, i) => {
-            const src = imageUrl(shot.ref, 200, 200);
+            const src = imageUrl(shot.ref, 240, 240, 'max');
             const label =
               shot.shotType && SHOT_LABELS[shot.shotType]
                 ? SHOT_LABELS[shot.shotType]
@@ -113,6 +130,18 @@ export default function Gallery({
               </button>
             );
           })}
+          {clip ? (
+            <button
+              type="button"
+              className="thumb thumb-clip"
+              aria-label="Play the video"
+              aria-current={onClip}
+              onClick={() => setActive(images.length)}
+            >
+              <span aria-hidden="true">▶</span>
+              <span className="thumb-clip-label">Video</span>
+            </button>
+          ) : null}
         </div>
       )}
     </div>
